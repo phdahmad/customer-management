@@ -3,61 +3,131 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام إدارة العملاء المتطور</title>
+    <title>نظام إدارة العملاء الذكي</title>
     <style>
-        :root { --primary: #2c3e50; --accent: #27ae60; --delete: #e74c3c; --edit: #f39c12; }
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-        
-        .status-bar { display: inline-flex; align-items: center; padding: 8px 15px; border-radius: 50px; font-size: 0.85em; font-weight: bold; margin-bottom: 20px; background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .dot { height: 10px; width: 10px; border-radius: 50%; display: inline-block; margin-left: 10px; background: #28a745; }
+        /* تعريف الألوان للوضعين الفاتح والمظلم */
+        :root {
+            --bg-body: #f4f7f6;
+            --bg-card: #ffffff;
+            --text-main: #2c3e50;
+            --text-sub: #666;
+            --border: #eee;
+            --primary: #3498db;
+            --accent: #27ae60;
+        }
 
-        .form-section { background: #f9f9f9; padding: 20px; border-radius: 10px; margin-bottom: 30px; }
-        .input-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end; }
-        input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
-        .btn-add { background: #3498db; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        [data-theme="dark"] {
+            --bg-body: #1a1a1a;
+            --bg-card: #2d2d2d;
+            --text-main: #f0f0f0;
+            --text-sub: #bbb;
+            --border: #444;
+            --primary: #5dade2;
+        }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; }
-        th, td { padding: 15px; text-align: right; border-bottom: 1px solid #eee; }
-        th { background: #f8f9fa; color: #666; font-size: 0.9em; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-main);
+            margin: 0; padding: 15px; transition: 0.3s;
+        }
+
+        .container { max-width: 1000px; margin: auto; }
+
+        /* الهيدر وأزرار التحكم */
+        .header-flex { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+        }
+
+        .theme-toggle {
+            background: var(--bg-card); border: 1px solid var(--border);
+            padding: 8px 15px; border-radius: 20px; cursor: pointer;
+            color: var(--text-main); font-weight: bold;
+        }
+
+        /* النموذج المتجاوب */
+        .form-section { 
+            background: var(--bg-card); padding: 20px; border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; 
+        }
+
+        .input-grid { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 15px; align-items: end; 
+        }
+
+        input { 
+            padding: 12px; border: 1px solid var(--border); border-radius: 8px; 
+            background: var(--bg-body); color: var(--text-main); font-size: 16px;
+        }
+
+        .btn-add { 
+            background: var(--primary); color: white; border: none; 
+            padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; 
+        }
+
+        /* تصميم الجدول والبطاقات */
+        .table-container { overflow-x: auto; display: block; }
         
-        /* أزرار الأكشن */
-        .btn-action { border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.9em; margin-right: 5px; color: white; font-weight: bold; }
-        .btn-delete { background: var(--delete); }
-        .btn-edit { background: var(--edit); }
-        .btn-delete:hover { opacity: 0.8; }
-        .btn-edit:hover { opacity: 0.8; }
+        table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 10px; overflow: hidden; }
+        th, td { padding: 15px; text-align: right; border-bottom: 1px solid var(--border); }
+        th { background: rgba(0,0,0,0.02); color: var(--text-sub); }
+
+        /* تحويل الجدول لبطاقات في الموبايل */
+        @media (max-width: 600px) {
+            table, thead, tbody, th, td, tr { display: block; }
+            thead { display: none; } /* إخفاء رؤوس الجدول في الموبايل */
+            tr { 
+                margin-bottom: 15px; background: var(--bg-card); 
+                border-radius: 10px; padding: 10px; border: 1px solid var(--border);
+            }
+            td { border: none; padding: 8px 5px; position: relative; padding-right: 40%; text-align: right; }
+            td::before { 
+                content: attr(data-label); position: absolute; right: 10px; 
+                font-weight: bold; color: var(--primary); font-size: 0.85em;
+            }
+            .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        }
+
+        .btn-action { 
+            border: none; padding: 8px 12px; border-radius: 6px; 
+            cursor: pointer; font-size: 0.85em; color: white; font-weight: bold; 
+        }
+        .btn-delete { background: #e74c3c; }
+        .btn-edit { background: #f39c12; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="status-bar">
-        <span class="dot"></span> متصل بـ Airtable (صلاحية كاملة)
+    <div class="header-flex">
+        <h2>🚀 إدارة العملاء</h2>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 الوضع المظلم</button>
     </div>
 
     <div class="form-section">
-        <h2 style="margin-top: 0;">➕ إضافة عميل</h2>
         <div class="input-grid">
-            <input type="text" id="custName" placeholder="اسم العميل">
-            <input type="text" id="custPhone" placeholder="رقم الجوال">
+            <input type="text" id="custName" placeholder="الأسم">
+            <input type="text" id="custPhone" placeholder="الجوال">
             <input type="text" id="custNote" placeholder="ملاحظات">
-            <button onclick="addRecord()" class="btn-add" id="submitBtn">حفظ البيانات</button>
+            <button onclick="addRecord()" class="btn-add">حفظ</button>
         </div>
     </div>
 
-    <h2>📋 قائمة التحكم بالعملاء</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>الاسم</th>
-                <th>الجوال</th>
-                <th>الملاحظات</th>
-                <th>الإجراءات</th>
-            </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-    </table>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الجوال</th>
+                    <th>الملاحظات</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
 </div>
 
 <script>
@@ -69,16 +139,25 @@
 
     const API_URL = `https://api.airtable.com/v0/${CONFIG.baseId}/${encodeURIComponent(CONFIG.table)}`;
 
-    // 1. جلب البيانات
-    async function fetchRecords() {
-        try {
-            const response = await fetch(API_URL, { headers: { Authorization: `Bearer ${CONFIG.token}` } });
-            const data = await response.json();
-            if (response.ok) renderTable(data.records);
-        } catch (e) { console.error("Error fetching data"); }
+    // تبديل الوضع المظلم
+    function toggleTheme() {
+        const body = document.documentElement;
+        const btn = document.getElementById('themeBtn');
+        if (body.getAttribute('data-theme') === 'dark') {
+            body.removeAttribute('data-theme');
+            btn.innerText = '🌙 الوضع المظلم';
+        } else {
+            body.setAttribute('data-theme', 'dark');
+            btn.innerText = '☀️ الوضع الفاتح';
+        }
     }
 
-    // 2. عرض البيانات مع أزرار الحذف والتعديل
+    async function fetchRecords() {
+        const res = await fetch(API_URL, { headers: { Authorization: `Bearer ${CONFIG.token}` } });
+        const data = await res.json();
+        if (res.ok) renderTable(data.records);
+    }
+
     function renderTable(records) {
         const tbody = document.getElementById('tableBody');
         tbody.innerHTML = '';
@@ -87,80 +166,50 @@
             const id = record.id;
             tbody.innerHTML += `
                 <tr>
-                    <td><strong>${f['اسم العميل'] || '-'}</strong></td>
-                    <td>${f['رقم الجوال'] || '-'}</td>
-                    <td><small>${f['ملاحظات'] || ''}</small></td>
-                    <td>
-                        <button onclick="editRecord('${id}', '${f['اسم العميل']}', '${f['رقم الجوال']}', '${f['ملاحظات']}')" class="btn-action btn-edit">✏️ تعديل</button>
-                        <button onclick="deleteRecord('${id}')" class="btn-action btn-delete">🗑️ حذف</button>
+                    <td data-label="الاسم"><strong>${f['اسم العميل'] || '-'}</strong></td>
+                    <td data-label="الجوال">${f['رقم الجوال'] || '-'}</td>
+                    <td data-label="ملاحظات">${f['ملاحظات'] || ''}</td>
+                    <td class="btn-group">
+                        <button onclick="editRecord('${id}', '${f['اسم العميل']}', '${f['رقم الجوال']}', '${f['ملاحظات']}')" class="btn-action btn-edit">✏️</button>
+                        <button onclick="deleteRecord('${id}')" class="btn-action btn-delete">🗑️</button>
                     </td>
                 </tr>`;
         });
     }
 
-    // 3. إضافة سجل
     async function addRecord() {
         const name = document.getElementById('custName').value;
         const phone = document.getElementById('custPhone').value;
         const note = document.getElementById('custNote').value;
-        
-        if (!name || !phone) return alert('أدخل البيانات الأساسية');
-
         const res = await fetch(API_URL, {
             method: 'POST',
             headers: { Authorization: `Bearer ${CONFIG.token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ fields: { "اسم العميل": name, "رقم الجوال": phone, "ملاحظات": note } })
         });
-        if (res.ok) { alert('تمت الإضافة بنجاح ✅'); location.reload(); }
+        if (res.ok) { alert('تم الحفظ ✅'); location.reload(); }
     }
 
-    // 4. حذف سجل (جديد)
-    async function deleteRecord(recordId) {
-        if (!confirm('هل أنت متأكد من حذف هذا العميل؟')) return;
-
-        const res = await fetch(`${API_URL}/${recordId}`, {
-            method: 'DELETE',
-            headers: { Authorization: `Bearer ${CONFIG.token}` }
-        });
-
-        if (res.ok) {
-            alert('تم الحذف بنجاح 🗑️');
+    async function deleteRecord(id) {
+        if (confirm('حذف؟')) {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${CONFIG.token}` } });
             fetchRecords();
-        } else {
-            alert('فشل الحذف، تأكد من الصلاحيات');
         }
     }
 
-    // 5. تعديل سجل (جديد)
-    async function editRecord(recordId, oldName, oldPhone, oldNote) {
-        const newName = prompt('تعديل الاسم:', oldName);
-        const newPhone = prompt('تعديل رقم الجوال:', oldPhone);
-        const newNote = prompt('تعديل الملاحظات:', oldNote);
-
-        if (newName === null || newPhone === null) return; // إلغاء العملية
-
-        const res = await fetch(`${API_URL}/${recordId}`, {
-            method: 'PATCH',
-            headers: { Authorization: `Bearer ${CONFIG.token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                fields: {
-                    "اسم العميل": newName,
-                    "رقم الجوال": newPhone,
-                    "ملاحظات": newNote
-                }
-            })
-        });
-
-        if (res.ok) {
-            alert('تم التحديث بنجاح ✏️');
+    async function editRecord(id, n, p, nt) {
+        const nn = prompt('الاسم:', n);
+        const np = prompt('الجوال:', p);
+        if (nn && np) {
+            await fetch(`${API_URL}/${id}`, {
+                method: 'PATCH',
+                headers: { Authorization: `Bearer ${CONFIG.token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fields: { "اسم العميل": nn, "رقم الجوال": np, "ملاحظات": prompt('ملاحظات:', nt) } })
+            });
             fetchRecords();
-        } else {
-            alert('فشل التعديل');
         }
     }
 
     fetchRecords();
 </script>
-
 </body>
 </html>
