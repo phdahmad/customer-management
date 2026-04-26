@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إدارة العملاء | الإصدار الاحترافي ✨</title>
+    <title>لوحة إدارة العملاء | البحث الذكي ✨</title>
     <style>
         :root {
             --bg: #f8f9fa; --card: #ffffff; --text: #1e293b;
@@ -24,18 +24,29 @@
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 10px; }
         .btn-theme { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 20px; border-radius: 50px; cursor: pointer; font-weight: bold; box-shadow: 0 0 15px var(--glow); }
 
+        /* لوحة الإحصائيات */
         .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 25px; }
         .stat-item { background: var(--card); padding: 20px; border-radius: 18px; text-align: center; border: 1px solid var(--border); box-shadow: 0 4px 15px var(--glow); }
         .stat-val { display: block; font-size: 1.8rem; font-weight: 800; color: var(--primary); text-shadow: 0 0 10px var(--glow); }
         .stat-lbl { font-size: 0.8rem; opacity: 0.7; font-weight: 600; }
 
-        .form-box { background: var(--card); padding: 25px; border-radius: 20px; margin-bottom: 30px; border: 1px solid var(--border); box-shadow: 0 8px 25px var(--glow); }
+        /* نموذج الإضافة */
+        .form-box { background: var(--card); padding: 25px; border-radius: 20px; margin-bottom: 20px; border: 1px solid var(--border); box-shadow: 0 8px 25px var(--glow); }
         .input-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
         @media (min-width: 768px) { .input-grid { grid-template-columns: 1fr 1fr 1fr auto; } }
         input { padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 16px; outline: none; transition: 0.3s; }
         input:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--glow); }
         .btn-save { background: var(--primary); color: white; border: none; padding: 14px 35px; border-radius: 12px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 20px var(--glow); }
 
+        /* خانة البحث الذكي */
+        .search-box { 
+            background: var(--card); padding: 15px; border-radius: 15px; margin-bottom: 25px; 
+            border: 2px solid var(--primary); box-shadow: 0 0 20px var(--glow);
+            position: sticky; top: 10px; z-index: 100;
+        }
+        .search-box input { width: 100%; box-sizing: border-box; background: var(--bg); border: none; }
+
+        /* قائمة البطاقات */
         .records-list { display: grid; grid-template-columns: 1fr; gap: 20px; }
         @media (min-width: 768px) { .records-list { grid-template-columns: 1fr 1fr; } }
 
@@ -48,19 +59,10 @@
         .card-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 12px 0; }
         .label { font-weight: bold; color: var(--primary); font-size: 0.95rem; }
         .value { font-weight: 600; }
-        
-        /* تنسيق التوقيت (المعلومة الثانوية) */
-        .time-stamp { 
-            font-size: 0.75rem; color: #888; text-align: left; 
-            margin-top: 10px; display: block; font-weight: 500;
-        }
+        .time-stamp { font-size: 0.75rem; color: #888; text-align: left; margin-top: 10px; display: block; }
 
         .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
-        .btn-act { 
-            padding: 12px; border-radius: 12px; cursor: pointer; font-weight: bold; 
-            display: flex; align-items: center; justify-content: center; transition: 0.3s;
-            border: 1px solid transparent; background: transparent; font-size: 0.9rem;
-        }
+        .btn-act { padding: 12px; border-radius: 12px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; transition: 0.3s; border: 1px solid transparent; background: transparent; font-size: 0.9rem; }
         .btn-edit { color: #eab308; border-color: #eab308; }
         .btn-edit:hover { background: rgba(234, 179, 8, 0.12); box-shadow: 0 0 20px var(--warn-glow); }
         .btn-del { color: #ef4444; border-color: #ef4444; }
@@ -90,6 +92,10 @@
         </div>
     </div>
 
+    <div class="search-box">
+        <input type="text" id="smartSearch" placeholder="🔍 ابحث عن عميل (بالاسم أو رقم الجوال)..." onkeyup="filterRecords()">
+    </div>
+
     <div id="records" class="records-list">
         <p style="text-align:center; grid-column: 1/-1;">جاري مزامنة البيانات السحابية...</p>
     </div>
@@ -102,6 +108,8 @@
         table: 'العملاء'
     };
     const URL = `https://api.airtable.com/v0/${CONFIG.baseId}/${encodeURIComponent(CONFIG.table)}`;
+    
+    let allRecords = []; // لتخزين البيانات محلياً للبحث السريع
 
     function toggleT() {
         const d = document.documentElement;
@@ -114,8 +122,23 @@
         try {
             const res = await fetch(URL, { headers: { Authorization: `Bearer ${CONFIG.token}` } });
             const data = await res.json();
-            if (res.ok) { updateStats(data.records); render(data.records); }
+            if (res.ok) { 
+                allRecords = data.records;
+                updateStats(allRecords); 
+                render(allRecords); 
+            }
         } catch (e) { console.log("Offline"); }
+    }
+
+    // وظيفة البحث الذكي (Filter)
+    function filterRecords() {
+        const query = document.getElementById('smartSearch').value.toLowerCase();
+        const filtered = allRecords.filter(r => {
+            const name = (r.fields['اسم العميل'] || "").toLowerCase();
+            const phone = (r.fields['رقم الجوال'] || "").toLowerCase();
+            return name.includes(query) || phone.includes(query);
+        });
+        render(filtered);
     }
 
     function updateStats(recs) {
@@ -123,7 +146,7 @@
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('s-today').innerText = recs.filter(r => r.createdTime.startsWith(today)).length;
         if(recs.length > 0) {
-            const sorted = recs.sort((a,b) => new Date(b.createdTime) - new Date(a.createdTime));
+            const sorted = [...recs].sort((a,b) => new Date(b.createdTime) - new Date(a.createdTime));
             const last = new Date(sorted[0].createdTime);
             document.getElementById('s-last').innerText = last.toLocaleTimeString('ar-SA', {hour:'2-digit', minute:'2-digit'});
         }
@@ -132,11 +155,15 @@
     function render(recs) {
         const container = document.getElementById('records');
         container.innerHTML = '';
+        if(recs.length === 0) {
+            container.innerHTML = '<p style="text-align:center; grid-column: 1/-1; opacity:0.6;">لا توجد نتائج تطابق بحثك...</p>';
+            return;
+        }
+
         recs.sort((a,b) => new Date(b.createdTime) - new Date(a.createdTime)).forEach(r => {
             const f = r.fields;
             const created = new Date(r.createdTime).toLocaleString('ar-SA', {
-                year: 'numeric', month: '2-digit', day: '2-digit',
-                hour: '2-digit', minute: '2-digit'
+                year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
             });
 
             container.innerHTML += `
@@ -144,9 +171,7 @@
                     <div class="card-row"><span class="label">الاسم:</span><span class="value">${f['اسم العميل'] || '-'}</span></div>
                     <div class="card-row"><span class="label">الجوال:</span><span class="value">${f['رقم الجوال'] || '-'}</span></div>
                     <div class="card-row" style="border:none;"><span class="label">الملاحظة:</span><span class="value">${f['ملاحظات'] || ''}</span></div>
-                    
                     <span class="time-stamp">🕓 تمت الإضافة: ${created}</span>
-
                     <div class="actions">
                         <button onclick="edit('${r.id}','${f['اسم العميل']}','${f['رقم الجوال']}','${f['ملاحظات']}')" class="btn-act btn-edit">✏️ تعديل</button>
                         <button onclick="del('${r.id}')" class="btn-act btn-del">🗑️ حذف</button>
