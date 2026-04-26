@@ -3,14 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة إدارة العملاء | الإصدار الاحترافي ✨</title>
+    <title>إدارة العملاء | الإصدار الاحترافي ✨</title>
     <style>
         :root {
             --bg: #f8f9fa; --card: #ffffff; --text: #1e293b;
             --primary: #2563eb; --accent: #10b981; --border: #e2e8f0;
             --glow: rgba(37, 99, 235, 0.1);
         }
-        /* الوضع الليلي المطور (The Glow Mode) */
         [data-theme="dark"] {
             --bg: #0f172a; --card: #1e293b; --text: #f1f5f9;
             --border: #334155; --primary: #3b82f6;
@@ -19,34 +18,24 @@
             --warn-glow: rgba(234, 179, 8, 0.2);
         }
 
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 10px; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 10px; transition: 0.4s; }
         .container { max-width: 950px; margin: auto; padding: 5px; }
 
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 10px; }
-        .btn-theme { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 20px; border-radius: 50px; cursor: pointer; font-weight: bold; box-shadow: 0 0 15px var(--glow); transition: 0.3s; }
+        .btn-theme { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 20px; border-radius: 50px; cursor: pointer; font-weight: bold; box-shadow: 0 0 15px var(--glow); }
 
-        /* لوحة الإحصائيات */
         .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 25px; }
-        .stat-item { 
-            background: var(--card); padding: 20px; border-radius: 18px; text-align: center; 
-            border: 1px solid var(--border); box-shadow: 0 4px 15px var(--glow);
-        }
+        .stat-item { background: var(--card); padding: 20px; border-radius: 18px; text-align: center; border: 1px solid var(--border); box-shadow: 0 4px 15px var(--glow); }
         .stat-val { display: block; font-size: 1.8rem; font-weight: 800; color: var(--primary); text-shadow: 0 0 10px var(--glow); }
         .stat-lbl { font-size: 0.8rem; opacity: 0.7; font-weight: 600; }
 
-        /* نموذج الإضافة */
-        .form-box { 
-            background: var(--card); padding: 25px; border-radius: 20px; margin-bottom: 30px; 
-            border: 1px solid var(--border); box-shadow: 0 8px 25px var(--glow);
-        }
+        .form-box { background: var(--card); padding: 25px; border-radius: 20px; margin-bottom: 30px; border: 1px solid var(--border); box-shadow: 0 8px 25px var(--glow); }
         .input-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
         @media (min-width: 768px) { .input-grid { grid-template-columns: 1fr 1fr 1fr auto; } }
         input { padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 16px; outline: none; transition: 0.3s; }
         input:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--glow); }
-        .btn-save { background: var(--primary); color: white; border: none; padding: 14px 35px; border-radius: 12px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 20px var(--glow); transition: 0.3s; }
-        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 6px 25px var(--glow); }
+        .btn-save { background: var(--primary); color: white; border: none; padding: 14px 35px; border-radius: 12px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 20px var(--glow); }
 
-        /* البطاقات المتوهجة */
         .records-list { display: grid; grid-template-columns: 1fr; gap: 20px; }
         @media (min-width: 768px) { .records-list { grid-template-columns: 1fr 1fr; } }
 
@@ -57,23 +46,25 @@
         }
         .card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px var(--glow); }
         .card-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 12px 0; }
-        .label { font-weight: bold; color: var(--primary); font-size: 0.95rem; text-shadow: 0 0 5px var(--glow); }
+        .label { font-weight: bold; color: var(--primary); font-size: 0.95rem; }
         .value { font-weight: 600; }
         
-        /* أزرار الإجراءات */
+        /* تنسيق التوقيت (المعلومة الثانوية) */
+        .time-stamp { 
+            font-size: 0.75rem; color: #888; text-align: left; 
+            margin-top: 10px; display: block; font-weight: 500;
+        }
+
         .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
         .btn-act { 
             padding: 12px; border-radius: 12px; cursor: pointer; font-weight: bold; 
             display: flex; align-items: center; justify-content: center; transition: 0.3s;
             border: 1px solid transparent; background: transparent; font-size: 0.9rem;
         }
-        
         .btn-edit { color: #eab308; border-color: #eab308; }
         .btn-edit:hover { background: rgba(234, 179, 8, 0.12); box-shadow: 0 0 20px var(--warn-glow); }
-        
         .btn-del { color: #ef4444; border-color: #ef4444; }
         .btn-del:hover { background: rgba(239, 68, 68, 0.12); box-shadow: 0 0 20px var(--danger-glow); }
-
     </style>
 </head>
 <body>
@@ -143,11 +134,19 @@
         container.innerHTML = '';
         recs.sort((a,b) => new Date(b.createdTime) - new Date(a.createdTime)).forEach(r => {
             const f = r.fields;
+            const created = new Date(r.createdTime).toLocaleString('ar-SA', {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit'
+            });
+
             container.innerHTML += `
                 <div class="card">
                     <div class="card-row"><span class="label">الاسم:</span><span class="value">${f['اسم العميل'] || '-'}</span></div>
                     <div class="card-row"><span class="label">الجوال:</span><span class="value">${f['رقم الجوال'] || '-'}</span></div>
                     <div class="card-row" style="border:none;"><span class="label">الملاحظة:</span><span class="value">${f['ملاحظات'] || ''}</span></div>
+                    
+                    <span class="time-stamp">🕓 تمت الإضافة: ${created}</span>
+
                     <div class="actions">
                         <button onclick="edit('${r.id}','${f['اسم العميل']}','${f['رقم الجوال']}','${f['ملاحظات']}')" class="btn-act btn-edit">✏️ تعديل</button>
                         <button onclick="del('${r.id}')" class="btn-act btn-del">🗑️ حذف</button>
