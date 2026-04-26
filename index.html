@@ -3,59 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام إدارة العملاء | الإصدار الاحترافي</title>
+    <title>لوحة إدارة العملاء | الإصدار الاحترافي ✨</title>
     <style>
         :root {
-            --bg-body: #f8f9fa; --bg-card: #ffffff; --text-main: #212529;
-            --primary: #0d6efd; --accent: #198754; --danger: #dc3545; --warning: #ffc107;
-            --border: #dee2e6; --shadow: rgba(0,0,0,0.08);
+            --bg: #f8f9fa; --card: #ffffff; --text: #1e293b;
+            --primary: #2563eb; --accent: #10b981; --border: #e2e8f0;
+            --glow: rgba(37, 99, 235, 0.1);
         }
+        /* الوضع الليلي المطور (The Glow Mode) */
         [data-theme="dark"] {
-            --bg-body: #121212; --bg-card: #1e1e1e; --text-main: #e9ecef;
-            --border: #333; --shadow: rgba(0,0,0,0.3);
+            --bg: #0f172a; --card: #1e293b; --text: #f1f5f9;
+            --border: #334155; --primary: #3b82f6;
+            --glow: rgba(59, 130, 246, 0.25);
+            --danger-glow: rgba(239, 68, 68, 0.2);
+            --warn-glow: rgba(234, 179, 8, 0.2);
         }
 
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; padding: 10px; transition: background 0.3s; }
-        .container { max-width: 1100px; margin: auto; padding: 10px; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 10px; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .container { max-width: 950px; margin: auto; padding: 5px; }
 
-        /* الهيدر */
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .theme-btn { cursor: pointer; padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-weight: bold; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 10px; }
+        .btn-theme { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 20px; border-radius: 50px; cursor: pointer; font-weight: bold; box-shadow: 0 0 15px var(--glow); transition: 0.3s; }
 
-        /* لوحة الإحصائيات - تصميم أنيق */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 25px; }
-        .stat-card { background: var(--bg-card); padding: 15px; border-radius: 12px; box-shadow: 0 4px 6px var(--shadow); border-top: 4px solid var(--primary); text-align: center; }
-        .stat-number { font-size: 1.8rem; font-weight: 800; color: var(--primary); display: block; margin-bottom: 5px; }
-        .stat-label { font-size: 0.85rem; font-weight: 600; opacity: 0.8; }
+        /* لوحة الإحصائيات */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 25px; }
+        .stat-item { 
+            background: var(--card); padding: 20px; border-radius: 18px; text-align: center; 
+            border: 1px solid var(--border); box-shadow: 0 4px 15px var(--glow);
+        }
+        .stat-val { display: block; font-size: 1.8rem; font-weight: 800; color: var(--primary); text-shadow: 0 0 10px var(--glow); }
+        .stat-lbl { font-size: 0.8rem; opacity: 0.7; font-weight: 600; }
 
         /* نموذج الإضافة */
-        .form-box { background: var(--bg-card); padding: 20px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 4px 6px var(--shadow); }
-        .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
-        .input-grid input { padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-body); color: var(--text-main); font-size: 16px; }
-        .btn-save { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; }
-
-        /* الجدول المطور - Desktop */
-        .table-wrapper { background: var(--bg-card); border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px var(--shadow); }
-        table { width: 100%; border-collapse: collapse; }
-        th { background: rgba(0,0,0,0.03); padding: 15px; text-align: right; font-size: 0.9rem; color: var(--primary); border-bottom: 2px solid var(--border); }
-        td { padding: 15px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
-
-        /* أزرار الإجراءات */
-        .action-btns { display: flex; gap: 8px; }
-        .btn-icon { border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; color: #fff; transition: 0.2s; }
-        .btn-edit { background: var(--warning); color: #000; }
-        .btn-delete { background: var(--danger); }
-        .btn-icon:hover { transform: scale(1.05); opacity: 0.9; }
-
-        /* التوافق مع الجوال - Mobile View */
-        @media (max-width: 768px) {
-            thead { display: none; }
-            tr { display: block; background: var(--bg-card); margin-bottom: 15px; padding: 15px; border-radius: 12px; border: 1px solid var(--border); position: relative; }
-            td { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--border); text-align: left; }
-            td:last-child { border: none; padding-top: 15px; justify-content: flex-end; }
-            td::before { content: attr(data-label); font-weight: bold; color: var(--primary); }
-            .btn-icon { padding: 10px 20px; flex: 1; text-align: center; }
+        .form-box { 
+            background: var(--card); padding: 25px; border-radius: 20px; margin-bottom: 30px; 
+            border: 1px solid var(--border); box-shadow: 0 8px 25px var(--glow);
         }
+        .input-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media (min-width: 768px) { .input-grid { grid-template-columns: 1fr 1fr 1fr auto; } }
+        input { padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 16px; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--glow); }
+        .btn-save { background: var(--primary); color: white; border: none; padding: 14px 35px; border-radius: 12px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 20px var(--glow); transition: 0.3s; }
+        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 6px 25px var(--glow); }
+
+        /* البطاقات المتوهجة */
+        .records-list { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 768px) { .records-list { grid-template-columns: 1fr 1fr; } }
+
+        .card { 
+            background: var(--card); border-radius: 22px; padding: 25px; 
+            border: 1px solid var(--border); transition: 0.3s;
+            box-shadow: 0 6px 18px var(--glow); position: relative;
+        }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px var(--glow); }
+        .card-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 12px 0; }
+        .label { font-weight: bold; color: var(--primary); font-size: 0.95rem; text-shadow: 0 0 5px var(--glow); }
+        .value { font-weight: 600; }
+        
+        /* أزرار الإجراءات */
+        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .btn-act { 
+            padding: 12px; border-radius: 12px; cursor: pointer; font-weight: bold; 
+            display: flex; align-items: center; justify-content: center; transition: 0.3s;
+            border: 1px solid transparent; background: transparent; font-size: 0.9rem;
+        }
+        
+        .btn-edit { color: #eab308; border-color: #eab308; }
+        .btn-edit:hover { background: rgba(234, 179, 8, 0.12); box-shadow: 0 0 20px var(--warn-glow); }
+        
+        .btn-del { color: #ef4444; border-color: #ef4444; }
+        .btn-del:hover { background: rgba(239, 68, 68, 0.12); box-shadow: 0 0 20px var(--danger-glow); }
+
     </style>
 </head>
 <body>
@@ -63,13 +81,13 @@
 <div class="container">
     <div class="header">
         <h2 style="margin:0;">🚀 لوحة إدارة العملاء</h2>
-        <button class="theme-btn" onclick="toggleTheme()" id="tBtn">🌙 الوضع الليلي</button>
+        <button class="btn-theme" onclick="toggleT()" id="tBtn">🌙 المظهر</button>
     </div>
 
-    <div class="stats-grid">
-        <div class="stat-card"><span id="st-total" class="stat-number">0</span><span class="stat-label">إجمالي العملاء</span></div>
-        <div class="stat-card" style="border-top-color: var(--accent);"><span id="st-today" class="stat-number">0</span><span class="stat-label">إضافات اليوم</span></div>
-        <div class="stat-card" style="border-top-color: var(--warning);"><span id="st-time" class="stat-number" style="font-size: 1.1rem;">--</span><span class="stat-label">توقيت آخر عملية</span></div>
+    <div class="stats">
+        <div class="stat-item"><span id="s-total" class="stat-val">0</span><span class="stat-lbl">إجمالي العملاء</span></div>
+        <div class="stat-item"><span id="s-today" class="stat-val">0</span><span class="stat-lbl">إضافات اليوم</span></div>
+        <div class="stat-item"><span id="s-last" class="stat-val" style="font-size:1.1rem;">--</span><span class="stat-lbl">آخر نشاط</span></div>
     </div>
 
     <div class="form-box">
@@ -77,24 +95,12 @@
             <input type="text" id="n" placeholder="اسم العميل">
             <input type="text" id="p" placeholder="رقم الجوال">
             <input type="text" id="nt" placeholder="ملاحظات">
-            <button onclick="add()" class="btn-save" id="sBtn">حفظ البيانات</button>
+            <button onclick="add()" class="btn-save" id="saveBtn">حفظ البيانات</button>
         </div>
     </div>
 
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>اسم العميل</th>
-                    <th>الجوال</th>
-                    <th>الملاحظات</th>
-                    <th>الإجراءات</th>
-                </tr>
-            </thead>
-            <tbody id="dataBody">
-                <tr><td colspan="4" style="text-align:center; padding:40px;">جاري تحميل البيانات...</td></tr>
-            </tbody>
-        </table>
+    <div id="records" class="records-list">
+        <p style="text-align:center; grid-column: 1/-1;">جاري مزامنة البيانات السحابية...</p>
     </div>
 </div>
 
@@ -106,51 +112,47 @@
     };
     const URL = `https://api.airtable.com/v0/${CONFIG.baseId}/${encodeURIComponent(CONFIG.table)}`;
 
-    // تبديل المظهر
-    function toggleTheme() {
+    function toggleT() {
         const d = document.documentElement;
         const isD = d.getAttribute('data-theme') === 'dark';
         isD ? d.removeAttribute('data-theme') : d.setAttribute('data-theme', 'dark');
-        document.getElementById('tBtn').innerText = isD ? '🌙 الوضع الليلي' : '☀️ الوضع الفاتح';
+        document.getElementById('tBtn').innerText = isD ? '🌙 المظهر' : '☀️ المظهر';
     }
 
-    // جلب البيانات وتحديث الواجهة
-    async function refresh() {
+    async function load() {
         try {
             const res = await fetch(URL, { headers: { Authorization: `Bearer ${CONFIG.token}` } });
             const data = await res.json();
-            if (res.ok) {
-                updateStats(data.records);
-                render(data.records);
-            }
-        } catch (e) { console.error("Error loading"); }
+            if (res.ok) { updateStats(data.records); render(data.records); }
+        } catch (e) { console.log("Offline"); }
     }
 
-    function updateStats(records) {
-        document.getElementById('st-total').innerText = records.length;
+    function updateStats(recs) {
+        document.getElementById('s-total').innerText = recs.length;
         const today = new Date().toISOString().split('T')[0];
-        document.getElementById('st-today').innerText = records.filter(r => r.createdTime.startsWith(today)).length;
-        if (records.length > 0) {
-            const last = new Date(records.sort((a,b) => new Date(b.createdTime) - new Date(a.createdTime))[0].createdTime);
-            document.getElementById('st-time').innerText = last.toLocaleTimeString('ar-SA', {hour:'2-digit', minute:'2-digit'});
+        document.getElementById('s-today').innerText = recs.filter(r => r.createdTime.startsWith(today)).length;
+        if(recs.length > 0) {
+            const sorted = recs.sort((a,b) => new Date(b.createdTime) - new Date(a.createdTime));
+            const last = new Date(sorted[0].createdTime);
+            document.getElementById('s-last').innerText = last.toLocaleTimeString('ar-SA', {hour:'2-digit', minute:'2-digit'});
         }
     }
 
-    function render(records) {
-        const body = document.getElementById('dataBody');
-        body.innerHTML = '';
-        records.sort((a,b) => new Date(b.createdTime) - new Date(a.createdTime)).forEach(r => {
+    function render(recs) {
+        const container = document.getElementById('records');
+        container.innerHTML = '';
+        recs.sort((a,b) => new Date(b.createdTime) - new Date(a.createdTime)).forEach(r => {
             const f = r.fields;
-            body.innerHTML += `
-                <tr>
-                    <td data-label="الاسم"><b>${f['اسم العميل'] || '-'}</b></td>
-                    <td data-label="الجوال">${f['رقم الجوال'] || '-'}</td>
-                    <td data-label="الملاحظات">${f['ملاحظات'] || ''}</td>
-                    <td class="action-btns">
-                        <button onclick="edit('${r.id}', '${f['اسم العميل']}', '${f['رقم الجوال']}', '${f['ملاحظات']}')" class="btn-icon btn-edit">✏️ تعديل</button>
-                        <button onclick="del('${r.id}')" class="btn-icon btn-delete">🗑️ حذف</button>
-                    </td>
-                </tr>`;
+            container.innerHTML += `
+                <div class="card">
+                    <div class="card-row"><span class="label">الاسم:</span><span class="value">${f['اسم العميل'] || '-'}</span></div>
+                    <div class="card-row"><span class="label">الجوال:</span><span class="value">${f['رقم الجوال'] || '-'}</span></div>
+                    <div class="card-row" style="border:none;"><span class="label">الملاحظة:</span><span class="value">${f['ملاحظات'] || ''}</span></div>
+                    <div class="actions">
+                        <button onclick="edit('${r.id}','${f['اسم العميل']}','${f['رقم الجوال']}','${f['ملاحظات']}')" class="btn-act btn-edit">✏️ تعديل</button>
+                        <button onclick="del('${r.id}')" class="btn-act btn-del">🗑️ حذف</button>
+                    </div>
+                </div>`;
         });
     }
 
@@ -158,44 +160,38 @@
         const name = document.getElementById('n').value;
         const phone = document.getElementById('p').value;
         const note = document.getElementById('nt').value;
-        if(!name || !phone) return alert('يرجى ملء البيانات');
-        
-        const btn = document.getElementById('sBtn');
+        if(!name || !phone) return alert('يرجى تعبئة الاسم والجوال');
+        const btn = document.getElementById('saveBtn');
         btn.disabled = true; btn.innerText = 'جاري الحفظ...';
-
-        const res = await fetch(URL, {
+        await fetch(URL, {
             method: 'POST',
             headers: { Authorization: `Bearer ${CONFIG.token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ fields: { "اسم العميل": name, "رقم الجوال": phone, "ملاحظات": note } })
         });
-        if(res.ok) { 
-            document.getElementById('n').value = ''; document.getElementById('p').value = ''; document.getElementById('nt').value = '';
-            alert('تم الحفظ بنجاح ✅'); refresh(); 
-        }
-        btn.disabled = false; btn.innerText = 'حفظ البيانات';
+        location.reload();
     }
 
     async function del(id) {
-        if(!confirm('هل أنت متأكد من الحذف؟')) return;
-        await fetch(`${URL}/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${CONFIG.token}` } });
-        refresh();
+        if(confirm('سيتم حذف السجل نهائياً، هل أنت متأكد؟')) {
+            await fetch(`${URL}/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${CONFIG.token}` } });
+            load();
+        }
     }
 
-    async function edit(id, name, phone, note) {
-        const newName = prompt("تعديل الاسم:", name);
-        const newPhone = prompt("تعديل الجوال:", phone);
-        const newNote = prompt("تعديل الملاحظات:", note);
-        if(!newName || !newPhone) return;
-
+    async function edit(id, n, p, nt) {
+        const nn = prompt("تعديل الاسم:", n);
+        const np = prompt("تعديل الجوال:", p);
+        const nnt = prompt("تعديل الملاحظات:", nt);
+        if(!nn || !np) return;
         await fetch(`${URL}/${id}`, {
             method: 'PATCH',
             headers: { Authorization: `Bearer ${CONFIG.token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fields: { "اسم العميل": newName, "رقم الجوال": newPhone, "ملاحظات": newNote } })
+            body: JSON.stringify({ fields: { "اسم العميل": nn, "رقم الجوال": np, "ملاحظات": nnt } })
         });
-        refresh();
+        load();
     }
 
-    refresh();
+    load();
 </script>
 </body>
 </html>
